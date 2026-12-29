@@ -1,5 +1,5 @@
 """Four ways to bring a YouTube video into an S3 bucket, tried from this machine on the same eight public videos.
-Run by hand on cloud servers (.github/workflows/measure.yml), with a MinIO beside it as the bucket. Without a Suprsonic
+Run by hand on cloud servers (.github/workflows/measure.yml), with an S3 of its own (moto) beside it as the bucket. Without a Suprsonic
 key the last way is left out."""
 
 import json

@@ -25,12 +25,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install -U "yt-dlp[default]" deno boto3 httpx
+      - run: pip install -U "yt-dlp[default]" deno boto3 httpx "moto[server]"
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       # A bucket on the same machine: the question is what YouTube gives this address, and in which shape it arrives.
       - run: |
-          docker run -d -p 9000:9000 -e MINIO_ROOT_USER=measured-here -e MINIO_ROOT_PASSWORD=measured-here minio/minio server /data
-          for i in $(seq 30); do curl -sf http://127.0.0.1:9000/minio/health/live && break; sleep 1; done
+          (moto_server -H 127.0.0.1 -p 9000 > moto.log 2>&1 &)
+          sleep 5
           python -c "import boto3; boto3.client('s3', endpoint_url='http://127.0.0.1:9000', region_name='us-east-1').create_bucket(Bucket='videos')"
       - run: python tests/measure.py
         env:
