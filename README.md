@@ -105,6 +105,8 @@ The API also takes `start_seconds` and `end_seconds` for one part of a video, an
 1,000+ other sites. Recordings of up to 12 hours and files of up to 2 GB work.
 
 Everything it does: [YouTube to S3 API](https://suprsonic.ai/compare/youtube-to-s3-api?utm_source=youtube-to-s3&utm_medium=readme).
+What piping yt-dlp into S3 yourself gives, measured at home and on cloud servers: [four ways tested](https://suprsonic.ai/articles/save-youtube-video-to-s3-python?utm_source=youtube-to-s3&utm_medium=readme)
+([`tests/measure.py`](https://github.com/founden-bot/youtube-to-s3/blob/main/tests/measure.py)).
 To run yt-dlp in your own AWS account instead, see [yt-dlp-aws-lambda](https://github.com/founden-bot/yt-dlp-aws-lambda). For
 examples in eight languages, see [youtube-video-download-api](https://github.com/founden-bot/youtube-video-download-api).
 
