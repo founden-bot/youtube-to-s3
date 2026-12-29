@@ -6,7 +6,7 @@ Lambda. It also works from cloud servers, where YouTube answers most downloaders
 
 ```bash
 pip install youtube-to-s3
-export SUPRSONIC_API_KEY=omk_...
+uvx suprsonic login     # once: opens the sign-in page. Or: export SUPRSONIC_API_KEY=omk_...
 
 youtube-to-s3 --bucket my-bucket --region eu-west-1 --prefix videos/ links.txt
 ```

@@ -2,7 +2,7 @@
 """Put YouTube videos straight into your own S3 bucket (or R2, B2, Spaces, MinIO): the file never touches this machine.
 
     pip install boto3
-    export SUPRSONIC_API_KEY=omk_...        # 25 free credits, 8 videos: https://suprsonic.ai/get-api-key
+    uvx suprsonic login                     # or export SUPRSONIC_API_KEY=omk_... 25 free credits, 8 videos: https://suprsonic.ai/get-api-key
     python youtube_to_s3.py --bucket my-bucket --region eu-west-1 https://www.youtube.com/watch?v=jNQXAC9IVRw
     python youtube_to_s3.py --bucket my-bucket --region eu-west-1 --prefix videos/ links.txt
 
@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import boto3
 from botocore.config import Config
@@ -28,10 +29,21 @@ API = "https://suprsonic.ai/v1/video/download"
 YOUTUBE_ID = re.compile(r"(?:v=|youtu\.be/|/shorts/|/live/|/embed/)([\w-]{11})")
 
 
+def key() -> str:
+    """The key in SUPRSONIC_API_KEY, or the one `uvx suprsonic login` keeps on this machine."""
+    if given := os.environ.get("SUPRSONIC_API_KEY", "").strip():
+        return given
+    try:
+        root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        return (root / "suprsonic" / "key").read_text(encoding="utf-8").strip()
+    except (OSError, ValueError, RuntimeError):
+        return ""
+
+
 def call(body: dict) -> dict:
     """One call of the API. A key takes 60 calls a minute, and a 429 says how long to wait."""
     request = urllib.request.Request(API, data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": f"Bearer {os.environ['SUPRSONIC_API_KEY']}", "Content-Type": "application/json",
+        "Authorization": f"Bearer {key()}", "Content-Type": "application/json",
         "User-Agent": "youtube-to-s3/1.0"})
     while True:
         try:
@@ -86,8 +98,8 @@ def main() -> int:
     parser.add_argument("--webhook-url", help="an https address that is told when each file is in the bucket")
     parser.add_argument("--no-wait", action="store_true", help="hand the links over and stop")
     args = parser.parse_args()
-    if not os.environ.get("SUPRSONIC_API_KEY"):
-        parser.error("set SUPRSONIC_API_KEY (free at https://suprsonic.ai/get-api-key?utm_source=youtube-to-s3&utm_medium=cli)")
+    if not key():
+        parser.error("sign in with `uvx suprsonic login`, or set SUPRSONIC_API_KEY (free at https://suprsonic.ai/get-api-key?utm_source=youtube-to-s3&utm_medium=cli)")
 
     links = []
     for given in args.links:
