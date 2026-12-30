@@ -37,8 +37,8 @@ jobs:
       # Built and tried first: an image that does not start is never pushed.
       - run: |
           docker build -q -t tried .
-          docker run --rm tried --help | tee said.txt
-          grep -q -- "--bucket" said.txt
+          docker run --rm tried --dry-run --format m4a https://youtu.be/jNQXAC9IVRw | tee said.txt
+          grep -q "At most 2 credits" said.txt
           echo "VERSION=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)" >> "$GITHUB_ENV"
       - run: >
           docker buildx build --push --platform linux/amd64,linux/arm64

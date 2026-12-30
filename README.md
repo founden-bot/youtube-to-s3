@@ -1,31 +1,97 @@
-# YouTube to S3
+# Archive a YouTube playlist or channel to S3 or R2
 
-Save YouTube videos into your own S3 bucket with one command, or with one API call from any language. The file goes
-straight into your storage: it never passes through your machine, so a 2 GB video needs no disk, no FFmpeg and no long-running
-Lambda. It also works from cloud servers, where YouTube answers most downloaders with "Sign in to confirm you're not a bot".
+Keep conference videos as MP4 or save podcast episodes as M4A or MP3. Suprsonic sends each file directly to your bucket.
+Run the command again when you publish another episode. It checks the bucket and skips files that are already there.
 
-```bash
-pip install youtube-to-s3
-uvx suprsonic login     # once: opens the sign-in page. Or: export SUPRSONIC_API_KEY=omk_...
+## Preview a collection
 
-youtube-to-s3 --bucket my-bucket --region eu-west-1 --prefix videos/ links.txt
-```
-
-```
-on its way     https://www.youtube.com/watch?v=jNQXAC9IVRw (job vdl_3f9c2a71b04e8d5c6a1f0e92)
-saved          s3://my-bucket/videos/jNQXAC9IVRw.mp4 (Me at the zoo, 0.6 MB)
-```
-
-The same in a container, with your AWS keys from the environment:
+Use a public playlist or channel you have permission to archive. This preview needs no key or bucket and spends no credits.
 
 ```bash
-docker run --rm -e SUPRSONIC_API_KEY -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -v "$PWD:/work" \
-  suprsonicai/youtube-to-s3 --bucket my-bucket --region eu-west-1 links.txt
+pip install --upgrade youtube-to-s3
+youtube-to-s3 --collection 'https://www.youtube.com/@NASAJPL/videos' --format m4a --limit 10 --dry-run
 ```
 
-`links.txt` holds one link a line. A video that is in the bucket already is skipped, so you can run it again for a list that grew.
-[Get a key](https://suprsonic.ai/get-api-key?utm_source=youtube-to-s3&utm_medium=readme): 25 free credits once your email is
-confirmed, enough for 8 videos, and no card. A video costs 3 credits, its sound alone 2, and one that gives no file costs nothing.
+Ten audio files need at most 20 credits. [Get a Suprsonic key](https://suprsonic.ai/get-api-key?utm_source=youtube-to-s3&utm_medium=readme)
+and confirm your email for 25 free credits. A video costs 3 credits, audio alone costs 2. For example, 250 new audio files
+use 500 credits. [500 credits cost $9 once](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=youtube-to-s3&utm_medium=readme).
+New packs last 12 months. Your storage provider bills separately.
+
+## Save only missing recordings
+
+Sign in with `uvx suprsonic login` or set `SUPRSONIC_API_KEY`. Use the AWS credentials for your destination.
+Set `PLAYLIST_URL` to your own playlist or channel and replace the example bucket and region.
+
+```bash
+youtube-to-s3 --collection "$PLAYLIST_URL" --bucket my-bucket --region eu-west-1 \
+  --prefix talks/ --format m4a --dry-run
+
+youtube-to-s3 --collection "$PLAYLIST_URL" --bucket my-bucket --region eu-west-1 \
+  --prefix talks/ --format m4a --limit 10 --max-credits 20
+```
+
+With a bucket, the preview checks existing files. With a key, it also compares the estimate to your available credits.
+The second command saves up to ten missing files as `talks/VIDEO_ID.m4a`. For up to 250, use `--limit 250 --max-credits 500`.
+The listing reports when older videos may be missing. You can also supply individual video URLs or a file with one URL per line.
+
+- A collection needs an explicit credit budget. If the selection exceeds it, nothing starts. Reduce `--limit` to try fewer.
+- If the account is short, the command shows the shortfall and a checkout option where available. It cannot buy credits.
+  Review the purchase in your browser and run the same command again. Keep personal checkout links private.
+- A download that produces no file costs nothing. A completed download costs credits even if storage later rejects the write.
+  The command waits for the first successful upload before sending several at a time. If storage refuses a file, check the job ID
+  and bucket permissions. You can still retrieve a completed file by job ID while available.
+
+For Cloudflare R2, replace the region with `--region auto --endpoint-url https://ACCOUNT_ID.r2.cloudflarestorage.com`.
+Use the S3-compatible keys for that bucket. A conditional write (`If-None-Match: *`) protects existing objects. Use
+a separate prefix if you want a different quality of an existing MP4.
+
+## GitHub Actions
+
+This manual workflow previews a playlist on a Linux runner. Save it as `.github/workflows/archive.yml`, add your public
+playlist URL as the repository variable `PLAYLIST_URL`, and run it from Actions. No credentials are needed to preview.
+
+```yaml
+name: Archive recordings
+on: workflow_dispatch
+permissions: {}
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: founden-bot/youtube-to-s3@v0.2.0
+        with:
+          collection: ${{ vars.PLAYLIST_URL }}
+          format: m4a
+          limit: 10
+```
+
+To save the recordings, replace the step above with the one below. Set the three repository secrets and use your
+bucket and region. Keep these settings in a trusted workflow. Use a private repository if the file names are private.
+
+```yaml
+      - uses: founden-bot/youtube-to-s3@v0.2.0
+        env:
+          SUPRSONIC_API_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        with:
+          collection: ${{ vars.PLAYLIST_URL }}
+          bucket: my-bucket
+          region: eu-west-1
+          prefix: talks/
+          format: m4a
+          limit: 10
+          max-credits: 20
+          preview: "false"
+```
+
+## Docker
+
+```bash
+docker run --rm -e SUPRSONIC_API_KEY -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  suprsonicai/youtube-to-s3 --collection "$PLAYLIST_URL" --bucket my-bucket --region eu-west-1 \
+  --prefix videos/ --format mp4 --limit 5 --max-credits 15
+```
 
 ## Your AWS keys stay with you
 
@@ -78,9 +144,9 @@ Without an SDK, the answer comes at once with a `job_id`. Send `{"job_id": "..."
 |---|---|
 | `waiting` | The video is still being fetched or written. |
 | `delivered` | It is in your bucket. |
-| `gave_up` | Your storage refused it. `last_answer` says why, such as `HTTP 403 (SignatureDoesNotMatch)`. The job still gives a `download_url` for a day, at no further cost. |
+| `gave_up` | Your storage refused it. `last_answer` says why, such as `HTTP 403 (SignatureDoesNotMatch)`. Check the job ID for the temporary download link. |
 
-Or send `webhook_url` in the same call: your server gets one signed message when the file is in the bucket.
+Send `webhook_url` in the same call for a signed notice of the outcome.
 
 ## Other storage
 
@@ -99,7 +165,7 @@ Or send `webhook_url` in the same call: your server gets one signed message when
 | `--quality` | `360`, `480`, `720`, `1080` (default) or `best`. You get the best the video has up to that. |
 | `--format` | `mp4` (default), `mp3` or `m4a`. |
 | `--webhook-url` | An https address that is told when each file is in the bucket. |
-| `--no-wait` | Hand the links over and stop. The files still arrive. |
+| `--no-wait` | Submit without confirming writes. This skips the first-write check and can spend the entire approved budget even if storage refuses the uploads. |
 
 The API also takes `start_seconds` and `end_seconds` for one part of a video, and links of TikTok, Instagram, Facebook, X, Vimeo and
 1,000+ other sites. Recordings of up to 12 hours and files of up to 2 GB work.

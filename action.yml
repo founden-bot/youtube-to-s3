@@ -1,0 +1,66 @@
+name: Archive YouTube playlists to Amazon S3 or Cloudflare R2
+description: Preview a playlist or channel and save missing MP4, M4A or MP3 files straight to your bucket with a per-run credit budget.
+author: Suprsonic
+branding:
+  icon: archive
+  color: blue
+inputs:
+  collection:
+    description: Public YouTube playlist or channel URL.
+    required: true
+  bucket:
+    description: Destination bucket. Leave empty for a preview of the entire selection.
+    default: ""
+  region:
+    description: S3 region or auto for Cloudflare R2.
+    default: us-east-1
+  endpoint-url:
+    description: HTTPS storage endpoint for a non-AWS provider.
+    default: ""
+  prefix:
+    description: Folder including its trailing slash, such as talks/.
+    default: ""
+  format:
+    description: mp4, m4a or mp3.
+    default: mp4
+  limit:
+    description: Only the first N missing recordings in the order listed.
+    default: ""
+  preview:
+    description: Set to false to start uploads. The default only counts files and credits.
+    default: "true"
+  max-credits:
+    description: Per-run Suprsonic credit limit. Required to start uploads.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Check missing recordings and archive within budget
+      shell: bash
+      env:
+        LIST_URL: ${{ inputs.collection }}
+        BUCKET: ${{ inputs.bucket }}
+        REGION: ${{ inputs.region }}
+        ENDPOINT: ${{ inputs.endpoint-url }}
+        PREFIX: ${{ inputs.prefix }}
+        FORMAT: ${{ inputs.format }}
+        LIMIT: ${{ inputs.limit }}
+        PREVIEW: ${{ inputs.preview }}
+        BUDGET: ${{ inputs.max-credits }}
+      run: |
+        set -euo pipefail
+        args=("--collection=$LIST_URL" "--region=$REGION" "--prefix=$PREFIX" "--format=$FORMAT")
+        if [[ -z "$LIST_URL" ]]; then echo "Supply a collection URL." >&2; exit 2; fi
+        if [[ -n "$LIMIT" ]]; then args+=("--limit=$LIMIT"); fi
+        if [[ -n "$BUCKET" ]]; then args+=("--bucket=$BUCKET"); fi
+        if [[ -n "$ENDPOINT" ]]; then args+=("--endpoint-url=$ENDPOINT"); fi
+        case "$PREVIEW" in
+          true) args+=(--dry-run) ;;
+          false) args+=("--max-credits=$BUDGET") ;;
+          *) echo "Use true or false for preview." >&2; exit 2 ;;
+        esac
+        venv=$(mktemp -d "$RUNNER_TEMP/youtube-to-s3.XXXXXXXX")
+        trap 'rm -r "$venv"' EXIT
+        python3 -m venv "$venv"
+        "$venv/bin/python" -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+        "$venv/bin/youtube-to-s3" "${args[@]}"

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "youtube-to-s3"
-version = "0.1.1"
-description = "YouTube to S3: save YouTube videos straight into your own S3 bucket (or R2, B2, Spaces, MinIO) with one command or API call. No Lambda, no disk, no FFmpeg."
+version = "0.2.0"
+description = "Archive YouTube playlists, channels and audio directly in Amazon S3 or Cloudflare R2. Preview missing files and credits before upload."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,7 +18,7 @@ classifiers = [
     "Topic :: Multimedia :: Video",
     "Programming Language :: Python :: 3",
 ]
-dependencies = ["boto3>=1.34"]
+dependencies = ["boto3>=1.40.60"]
 
 [project.scripts]
 youtube-to-s3 = "youtube_to_s3:main"
