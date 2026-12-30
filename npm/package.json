@@ -1,0 +1,53 @@
+{
+  "name": "youtube-to-s3",
+  "version": "0.1.1",
+  "description": "Download YouTube, TikTok, Instagram Reels, Facebook & X videos directly into Amazon S3, Cloudflare R2, GCS, or Backblaze B2 via presigned upload_url (zero FFmpeg, zero server egress).",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "types": "./index.d.ts"
+    }
+  },
+  "bin": {
+    "youtube-to-s3": "bin/cli.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/cli.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "youtube-to-s3",
+    "youtube-to-r2",
+    "s3",
+    "cloudflare-r2",
+    "presigned-url",
+    "youtube-downloader",
+    "video-download-api",
+    "yt-dlp",
+    "tiktok",
+    "instagram-reels",
+    "video-clip",
+    "serverless",
+    "aws-lambda",
+    "suprsonic"
+  ],
+  "author": "Suprsonic <support@suprsonic.ai>",
+  "license": "MIT",
+  "homepage": "https://suprsonic.ai/compare/youtube-to-s3-api?utm_source=youtube-to-s3&utm_medium=npm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/founden-bot/youtube-to-s3.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
