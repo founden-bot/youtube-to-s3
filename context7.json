@@ -1,0 +1,13 @@
+{
+  "url": "https://context7.com/founden-bot/youtube-to-s3",
+  "projectTitle": "youtube-to-s3",
+  "description": "Archive YouTube, TikTok & Instagram playlists and videos directly into Amazon S3 or Cloudflare R2 (Python, Node.js, Docker, GitHub Action) via Suprsonic.",
+  "folders": [
+    "."
+  ],
+  "excludeFolders": [
+    "node_modules",
+    ".pytest_cache",
+    "__pycache__"
+  ]
+}
