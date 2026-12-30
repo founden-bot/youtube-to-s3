@@ -179,3 +179,14 @@ examples in eight languages, see [youtube-video-download-api](https://github.com
 Download what you have the right to keep. Private, members-only and removed videos give no file and cost nothing.
 
 MIT licence. Made by [Suprsonic](https://suprsonic.ai/?utm_source=youtube-to-s3&utm_medium=readme).
+
+## Node.js / TypeScript (`npm install youtube-to-s3`)
+
+Zero-dependency Node.js 18+ client and CLI for AWS Lambda, Vercel, Cloudflare Workers, Render, and Docker:
+
+```bash
+npm install youtube-to-s3
+npx youtube-to-s3 "https://www.youtube.com/watch?v=jNQXAC9IVRw" --upload-url "$S3_PRESIGNED_PUT_URL" --wait
+```
+
+Full Node.js docs: [npm/README.md](npm/README.md) and [npmjs.com/package/youtube-to-s3](https://www.npmjs.com/package/youtube-to-s3).
