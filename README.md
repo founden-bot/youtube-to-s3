@@ -1,5 +1,8 @@
 # Archive a YouTube playlist or channel to S3 or R2
 
+
+> **1-Click Editor MCP & Auto-Top-Up:** Use the same pay-on-success balance inside [Cursor](https://suprsonic.ai/mcp?client=cursor) or [VS Code](https://suprsonic.ai/mcp?client=vscode) (`https://suprsonic.ai/v1/mcp/connect`), and enable optional single-checkout Auto-Top-Up on [suprsonic.ai/plans](https://suprsonic.ai/plans) so automated video jobs never stop at HTTP 402.
+
 Keep conference videos as MP4 or save podcast episodes as M4A or MP3. Suprsonic sends each file directly to your bucket.
 Run the command again when you publish another episode. It checks the bucket and skips files that are already there.
 
